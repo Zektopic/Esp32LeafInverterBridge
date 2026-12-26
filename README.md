@@ -85,18 +85,127 @@ All of this lives in the hardware-independent [`lib/leaf_can`](lib/leaf_can) lib
 │                          REST API, QEMU end-to-end and browser tests
 ├── firmware/              Arduino-ESP32 firmware (PlatformIO / Arduino IDE)
 ├── web/                   Configuration page of the Arduino firmware (SPIFFS)
-├── hardware/              Schematic
+├── hardware/              Bridge board v1.0
+│   ├── kicad/             KiCad 10 project
+│   ├── fab/               Gerbers, parts list, positions, drawings, 3D model
+│   ├── enclosure/         3D printable case, STL, STEP and source
+│   └── docs/              Design notes with sources, measurements
 ├── docs/specs/            CAN specification slides and the Leaf TX schedule
 └── tools/ci_local.sh      Runs every CI job locally in containers
 ```
 
 ## Hardware
 
-- ESP32 module with the on-chip **TWAI** (CAN 2.0) controller plus a 3.3 V CAN transceiver (for example SN65HVD230).
-  This connects to the **VCM side** of the EV-CAN.
-- **MCP2515** CAN controller with a transceiver (TJA1050 / MCP2551 or similar) on SPI. This connects to the
-  **inverter**.
-- 12 V → 5 V/3.3 V supply from the vehicle's 12 V system.
+A ready-made board and a printable case are in [`hardware/`](hardware). Both firmwares run on it without a change.
+
+> [!CAUTION]
+> The board is new and has been **checked by software only**. Nobody has built it or tried it in a car. Test it
+> on a bench with two CAN interfaces before it goes near a vehicle.
+
+| Board | Case |
+|---|---|
+| ![The board at an angle](hardware/docs/images/board-3d.png) | ![The closed case](hardware/docs/images/case-closed.png) |
+| **Top** | **Bottom** |
+| ![Top of the board](hardware/docs/images/board-top.png) | ![Bottom of the board](hardware/docs/images/board-bottom.png) |
+
+| | |
+|---|---|
+| Processor | ESP32-WROOM-32E with 4 MB flash |
+| VCM side | The ESP32's own CAN controller (TWAI) and a TJA1042 transceiver |
+| Inverter side | MCP2515 on SPI with an 8 MHz crystal, and a second TJA1042 |
+| Supply | 12 V from the car, 9 to 16 V. Protected against reversed polarity, a 24 V jump start and spikes |
+| USB-C | Loading firmware and reading the log. Switched off while the board runs in the car |
+| Size | 78 x 55 mm, two layers. Case 84 x 61 x 26 mm |
+
+**Why this supply:** car spikes are clamped at 53 V, which is more than an LM2596 (45 V) or an MP1584 (28 V) survives.
+The LMR51610X takes 65 V, runs cool and costs about 0.32 USD. All decisions, with sources, are in the
+[design notes](hardware/docs/design-notes.md).
+
+### Connections
+
+Strip 10 mm and push the wire in. For stranded wire, open the spring first: press a small flat screwdriver into the slot
+above the hole. The same frees the wire again.
+
+| Terminal | Pin | Goes to |
+|---|---|---|
+| **INVERTER** | H, L | EV-CAN pair on the harness side of the cut, towards the inverter |
+| | G | Leave open, or the cable's shield |
+| **VCM** | H, L | EV-CAN pair on the side of the VCM plug |
+| | G | Leave open, or the cable's shield |
+| **12V IN** | + | Permanent 12 V, through a 1 A fuse where the wire leaves the car's supply |
+| | G | Chassis ground |
+
+Keep H and L twisted up to the terminals. The bridge normally sits behind the glove box, and the
+[upstream guide](https://github.com/dalathegreat/Nissan-LEAF-Inverter-Upgrade) shows where to cut. Check which wire is
+H and which is L in the wiring diagram of your model year.
+
+| Switch, button, light | Meaning |
+|---|---|
+| **TERM 1** | 120 ohm across the inverter side. Normally ON |
+| **TERM 2** | 120 ohm across the VCM side. Normally ON |
+| **RESET, BOOT** | Hold BOOT, press RESET, let go of BOOT: the ESP32 waits for firmware. USB does this by itself |
+| **PWR** | 3.3 V is there |
+| **STATUS** | ESP-IDF firmware: slow blink means both CAN controllers run, fast blink means one of them failed |
+
+The cut splits the EV-CAN in two, and each half keeps one of its two end resistors. That is why the bridge normally adds
+one on each side. Measure first, with the car off, the 12 V battery disconnected and the bridge not yet connected:
+120 ohm between H and L means ON, 60 ohm means OFF.
+
+### First power-up
+
+Do this on a bench, with nothing on the CAN terminals.
+
+1. Look for solder bridges. Measure that the test points 5V and 3V3 are not shorted to GND.
+2. Connect 12 V from a supply limited to 0.3 A. PWR lights up. Expect 4.8 to 5.2 V on 5V, 3.2 to 3.4 V on 3V3, and
+   less than about 0.15 A on average.
+3. Connect USB-C and [load the firmware](#building-and-flashing). On Windows you may need the CH340 driver.
+4. STATUS blinks slowly. Join the bridge's Wi-Fi and [set your passwords](#configuration).
+5. Connect a CAN interface to each side at 500 kbit/s. Send frames both ways and check that they arrive, and that only
+   the torque frames change.
+6. Only then fit it in the car. Start with the wheels off the ground.
+
+> [!IMPORTANT]
+> - Never connect USB while the car is ready to drive. Some programs restart the ESP32 when they open the port.
+> - If the bridge loses power, the inverter hears nothing from the VCM. Expect a fault code and a loss of drive.
+> - The bridge draws roughly 75 to 100 mA all the time (calculated), about 2 Ah a day. Pull its fuse if the car stands
+>   for weeks. A supply that switches off with the ignition also switches the bridge off while charging.
+
+### Order and build it
+
+| File in [`hardware/fab/`](hardware/fab) | For |
+|---|---|
+| [`gerbers.zip`](hardware/fab/gerbers.zip) | The board maker: 2 layers, 1.6 mm, 1 oz copper, lead-free HASL or ENIG |
+| [`bom.csv`](hardware/fab/bom.csv), [`positions.csv`](hardware/fab/positions.csv) | Assembly. All parts are on the top side |
+| [`schematic.pdf`](hardware/fab/schematic.pdf), [`assembly.pdf`](hardware/fab/assembly.pdf) | Reading and repairing |
+| [`board.step`](hardware/fab/board.step) | Other CAD programs |
+
+- Most parts carry an LCSC number. C303, Q501, Q502, R302 and the three terminals do not, so search for their maker's
+  number. The terminals are easy to solder by hand.
+- Check stock before you order, and check the rotation of every chip and diode in the assembler's preview.
+- J201 is a spare serial header and stays empty.
+- Order five boards without parts first if you want to try the case.
+
+### Case
+
+Two printed parts, four screws, openings for every cable and light, and a shelf where the cables are tied down.
+Printing and assembly are explained in [`hardware/enclosure/`](hardware/enclosure), measurements for your own case in
+[`mechanical.md`](hardware/docs/mechanical.md).
+
+| | |
+|---|---|
+| ![The case from the terminal side](hardware/docs/images/case-terminals.png) | ![The parts of the case](hardware/docs/images/case-open.png) |
+
+<details>
+<summary><b>Schematic</b></summary>
+
+![ESP32](hardware/docs/images/schematic-esp32.png)
+![Power](hardware/docs/images/schematic-power.png)
+![CAN](hardware/docs/images/schematic-can.png)
+![USB](hardware/docs/images/schematic-usb.png)
+
+</details>
+
+### Pins, and building your own
 
 Default wiring (changeable in `firmware-idf` menuconfig or `firmware/config.h`):
 
@@ -110,10 +219,21 @@ Default wiring (changeable in `firmware-idf` menuconfig or `firmware/config.h`):
 | MCP2515 CS | 15 |
 | MCP2515 INT | 22 |
 | Status LED | 2 |
+| Sleep, VCM transceiver (board v1.0 only, not used by the firmware yet) | 16, high = asleep |
+| Sleep, inverter transceiver (board v1.0 only, not used by the firmware yet) | 17, high = asleep |
 
-The MCP2515 crystal is 8 MHz by default. 16 MHz modules are supported through the menuconfig choice or
-`MCP2515_QUARTZ_HZ`. Both buses run at 500 kbit/s. The schematic is in [`hardware/`](hardware); see
-[Status and limitations](#status-and-limitations) for what has and has not been verified on the PCB.
+You can also wire it from modules:
+
+- ESP32 module with the on-chip **TWAI** (CAN 2.0) controller plus a 3.3 V CAN transceiver (for example SN65HVD230).
+  This connects to the **VCM side** of the EV-CAN.
+- **MCP2515** CAN controller with a transceiver (TJA1050 / MCP2551 or similar) on SPI. This connects to the
+  **inverter**.
+- 12 V → 5 V/3.3 V supply from the vehicle's 12 V system.
+
+The MCP2515 crystal is 8 MHz by default, as on the board. 16 MHz modules are supported through the menuconfig choice or
+`MCP2515_QUARTZ_HZ`. Both buses run at 500 kbit/s. The slides of the first prototype are kept in
+[`Schematic.pptx`](hardware/Schematic.pptx); see [Status and limitations](#status-and-limitations) for what has and has
+not been verified.
 
 ## Choosing a firmware
 
@@ -331,8 +451,9 @@ See [`lib/leaf_can/README.md`](lib/leaf_can/README.md) for the full API and inte
   timing still need a bench test with two CAN interfaces before driving.
 - The 110 kW multiplier of **0.9** is inherited from v1.3.0 and lowers torque. Confirm the intended value
   before use.
-- The PCB, its connectors, the 12 V supply and programming through the PCB jumpers have not been verified
-  yet (carried over from v1.x).
+- **Board v1.0 and its case have never been built.** They pass the software checks listed in the
+  [design notes](hardware/docs/design-notes.md#5-what-was-checked-and-what-was-not). The supply, both CAN buses, the
+  Wi-Fi range and the fit still have to be proven on real hardware.
 - e-NV200-specific behaviour and the "stored only" features are not implemented.
 
 ## Credits and license

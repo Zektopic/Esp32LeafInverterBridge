@@ -1,0 +1,267 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "9df219a5-1cc2-57f3-a7f0-7bdbddf5cba3")
+	(paper "A4")
+	(title_block
+		(title "LEAF inverter bridge")
+		(date "2026-12-26")
+		(rev "1.0")
+		(company "Zektopic")
+		(comment 1 "Checked by software only, never built or measured")
+	)
+	(lib_symbols)
+	(text "Sits between the VCM and the inverter of a Nissan LEAF on the EV-CAN. ESP32 with two CAN ports, supplied from the car."
+		(exclude_from_sim no)
+		(at 20 21 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "007bca55-3e56-50e6-90da-060d068b5d38")
+	)
+	(text "VCM side: ESP32 TWAI\ninverter side: MCP2515\n2 x TJA1042T/3, surge diodes\nswitchable 120 ohm ends"
+		(exclude_from_sim no)
+		(at 207.2 44.1 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "3a89509f-8e01-5c24-9806-671568796eee")
+	)
+	(text "ESP32-WROOM-32E\nreset with supervisor\nboot button, status light"
+		(exclude_from_sim no)
+		(at 29.4 44.1 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "98a0b28f-34ce-5d4c-8b18-673f0a69899d")
+	)
+	(text "9 to 16 V in, protected\nLMR51610 buck to 5 V\nLDL1117 to 3.3 V"
+		(exclude_from_sim no)
+		(at 118.3 44.1 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "b3551caf-5cbc-5eca-bf0b-d9553ecc4661")
+	)
+	(text "LEAF inverter bridge v1.0"
+		(exclude_from_sim no)
+		(at 20 14 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "c71fde1e-b117-5b18-87e4-8923e4389380")
+	)
+	(text "USB-C, CH340C\nautomatic loading\noff while in the car"
+		(exclude_from_sim no)
+		(at 29.4 107.6 0)
+		(effects
+			(font
+				(size 1.6 1.6)
+			)
+			(justify left top)
+		)
+		(uuid "ff6cb961-82b8-507f-b0ca-a2b4e7ea78ac")
+	)
+	(sheet
+		(at 114.3 38.1)
+		(size 66.04 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 245 248 255 1)
+		)
+		(uuid "798f45aa-d2a0-5628-bec1-e1b9755782bc")
+		(property "Sheetname" "power"
+			(at 114.3 36.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 114.3 77.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf-inverter-bridge"
+				(path "/9df219a5-1cc2-57f3-a7f0-7bdbddf5cba3"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 203.2 38.1)
+		(size 66.04 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 245 248 255 1)
+		)
+		(uuid "cc8717c3-e610-5dbc-8b75-5fae8e04c52b")
+		(property "Sheetname" "can"
+			(at 203.2 36.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "can.kicad_sch"
+			(at 203.2 77.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf-inverter-bridge"
+				(path "/9df219a5-1cc2-57f3-a7f0-7bdbddf5cba3"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 101.6)
+		(size 66.04 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 245 248 255 1)
+		)
+		(uuid "d6f73993-3dbb-5299-828b-8843e4f6afe7")
+		(property "Sheetname" "usb"
+			(at 25.4 100.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb.kicad_sch"
+			(at 25.4 141.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf-inverter-bridge"
+				(path "/9df219a5-1cc2-57f3-a7f0-7bdbddf5cba3"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 38.1)
+		(size 66.04 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(fill
+			(color 245 248 255 1)
+		)
+		(uuid "ff18c02a-03e9-5034-a1db-4df44d006b9d")
+		(property "Sheetname" "esp32"
+			(at 25.4 36.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2 2)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "esp32.kicad_sch"
+			(at 25.4 77.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "leaf-inverter-bridge"
+				(path "/9df219a5-1cc2-57f3-a7f0-7bdbddf5cba3"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

@@ -1,5 +1,12 @@
 # Changelog
 
+## Board 1.0 - unreleased (hardware)
+
+### Added
+- KiCad project, production files and 3D model for a bridge board: ESP32-WROOM-32E, MCP2515, two TJA1042 transceivers,
+  protected 12 V supply, USB-C. It uses the firmware's default pins and crystal. Not built or tested yet.
+- 3D printable case, design notes with sources, and a new Hardware section in the README.
+
 ## 2.1.0 - unreleased (ESP-IDF firmware)
 
 ### Added
