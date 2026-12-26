@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "leaf_bridge")(type "KiCad")(uri "${KIPRJMOD}/libs/leaf_bridge.pretty")(options "")(descr "Adapted footprints"))
+)
