@@ -31,6 +31,7 @@ P = dict(
     text=0.5, text_size=4.0,
     ear=13.0, ear_w=22.0, ear_t=3.0, slot=(9.0, 4.5),   # mounting ears, slot for M4 or a cable tie
     shelf=11.0, tie=(2.2, 5.0),     # shelf in front of the terminals, two slots per cable for a tie
+    tie_wall=2.6,                   # plastic left outside the outer slots, so that a tight tie can't tear them out
 )
 
 
@@ -96,7 +97,10 @@ class Case:
         """The cables lie on this shelf and are tied down, so a pull never reaches the terminals."""
         p, y, z = self.p, self.outer[3], self.z_bot
         t = self.s["terminals"]
-        e = box(min(q["x0"] for q in t) - 1, max(q["x1"] for q in t) + 1, y - 1, y + p["shelf"], z, z + p["ear_t"]).edges("|Z and >Y").fillet(4)
+        edge = 5 + p["tie"][0] / 2 + p["tie_wall"]      # from a cable to the end of the shelf, past the outer slot
+        x0 = min(min(q["x0"] - 1, q["cable"] - edge) for q in t)
+        x1 = max(max(q["x1"] + 1, q["cable"] + edge) for q in t)
+        e = box(x0, x1, y - 1, y + p["shelf"], z, z + p["ear_t"]).edges("|Z and >Y").fillet(4)
         s = s.union(e.cut(box(*self.grown(p["wall"] / 2), z - 1, z + 9)))
         for q in t:
             for k in (-1, 1):
