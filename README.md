@@ -88,7 +88,7 @@ All of this lives in the hardware-independent [`lib/leaf_can`](lib/leaf_can) lib
 ├── hardware/              Bridge board v1.0
 │   ├── kicad/             KiCad 10 project
 │   ├── fab/               Gerbers, parts list, positions, drawings, 3D model
-│   ├── enclosure/         3D printable case, STL, STEP and source
+│   ├── enclosure/         3D printable case, STL, STEP, FreeCAD and source
 │   └── docs/              Design notes with sources, measurements
 ├── docs/specs/            CAN specification slides and the Leaf TX schedule
 └── tools/ci_local.sh      Runs every CI job locally in containers

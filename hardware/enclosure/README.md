@@ -32,9 +32,25 @@ The TERM switches are set through the opening in the lid with a thin plastic or 
 
 The case keeps fingers and loose wires off the board. It is **not** sealed against water, so it belongs inside the cabin.
 
+## Changed after the FreeCAD check
+
+The wall outside the cable-tie slot at the 12V IN cable was only 0.6 mm thick, and a tight tie could have torn it out. The shelf is now 2 mm longer there. If you printed the first base, use the tie gently at that corner or print the new base. The lid is the same.
+
+![The cable shelf before and now](../docs/images/case-tie-wall.png)
+
 ## Change
 
-The case is written in Python with [CadQuery](https://cadquery.readthedocs.io). `source/board.json` holds the measurements of the board and `source/case.py` the shape.
+### In FreeCAD
+
+[`freecad/leaf-bridge-case.FCStd`](freecad/leaf-bridge-case.FCStd) holds the case with the board inside. Open the table **Sizes (change these)** to change the wall at the cable tie, then recompute. The rest of the case is the first version as a plain solid, which you can cut and add to. To print a changed part, select it and choose File > Export.
+
+![The case in FreeCAD](../docs/images/case-freecad.png)
+
+Checked in FreeCAD 1.1.3, apart from the script's own checks: every part is one closed solid, no part of the case touches the board, the screw holes line up, and a full-size USB-C plug, the wires and a 2.5 mm stick reach where they should. FreeCAD and CadQuery use the same geometry engine, so this does not replace a test print. Nothing has been printed yet.
+
+### In Python
+
+The script gives the same shape. It is written in Python with [CadQuery](https://cadquery.readthedocs.io). `source/board.json` holds the measurements of the board and `source/case.py` the shape.
 
 ```sh
 pip install cadquery trimesh manifold3d shapely scipy networkx pyvista pillow
